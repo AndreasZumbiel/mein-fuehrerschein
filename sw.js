@@ -1,6 +1,6 @@
 // Mein Führerschein – damit die App auch ohne Internet startet.
 // Neue Fassung hochgeladen? Dann hier die Nummer um 1 erhöhen.
-const STAND = 'mfs-1';
+const STAND = 'mfs-2';
 const DATEIEN = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
