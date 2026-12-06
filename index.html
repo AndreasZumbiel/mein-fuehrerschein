@@ -122,6 +122,8 @@ input.name{width:100%;margin-top:12px;min-height:48px;font-size:16px;border-radi
 #tor .fehler{color:var(--red);min-height:22px;margin-top:10px}
 .lddat{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--gold)}
 .lddat input{width:auto!important;height:auto!important;flex:0 0 auto;appearance:auto;-webkit-appearance:auto;margin:0;accent-color:auto;min-height:34px;padding:2px 8px;border-radius:8px;border:1px solid var(--gold);background:#0A0A0A;color:var(--ink);font-size:14px;color-scheme:dark}
+.frist{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,.08);display:flex;flex-direction:column;gap:6px}
+.frist b{color:var(--gold)}.frist span{color:var(--ink)}.frist small{color:#9a9a9a}
 </style>
 <section class="kontakt">
 <p>Fragen? Schreib uns.</p>
@@ -161,7 +163,7 @@ function besorgen(k,bf){
  return b;}
 const apps=k=>!k?['bl','fl','bkf','tuev','dp']:gross(k)?['fl','bkf','tuev']:['bl','tuev','dp'];
 let S={};try{S=JSON.parse(localStorage.getItem('dts_mfs')||'{}')}catch(e){}
-S.h=S.h||{};S.offen=S.offen??-1;
+S.h=S.h||{};S.offen=S.offen??-1;try{const q=new URLSearchParams(location.search);if(q.has('genehmigt')){const v=q.get('genehmigt');S.h.s6=true;S.dt=S.dt||{};if(!S.dt.s6)S.dt.s6=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();S.offen=-1;try{localStorage.setItem('dts_mfs',JSON.stringify(S))}catch(e){}history.replaceState(null,'',location.pathname)}}catch(e){}
 const save=()=>{try{localStorage.setItem('dts_mfs',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
@@ -207,12 +209,12 @@ function schritte(){
  {id:'s3',t:'Alles abgegeben? Schreib uns',s:'Knopf drücken, dann selbst senden',extra:`<a class="knopf" href="${wa('Hallo, hier ist'+n+'. Ich habe alle Unterlagen für den Führerschein abgegeben ('+((S.neu||[]).join(', ')||'Klasse')+(S.bkf&&gross(k)?' + BKF':'')+').')}">WhatsApp öffnen</a><p class="hinweis">Es öffnet sich WhatsApp mit fertigem Text. Abschicken musst du selbst.</p>`,manual:1},
  {id:'s4',t:'Theorieunterricht besuchen',s:'Schon von Anfang an',extra:unterricht(k),manual:1},
  {id:'s5',t:'Lernen',s:k&&gross(k)&&S.bkf?'Für die Theorie- und BKF-Prüfung':'Für die Theorieprüfung',extra:k&&gross(k)?appBtn('fl'):appBtn('bl'),manual:1},
- {id:'s6',t:'Antrag genehmigt',s:'Wir melden uns bei dir',extra:'<p class="hinweis">Sobald dein Antrag genehmigt ist, schreiben wir dir per WhatsApp.</p>',manual:1},
+ {id:'s6',t:'Antrag genehmigt',s:S.h.s6&&(S.dt||{}).s6?'Theorie bis ca. '+plus12(S.dt.s6):'Wir melden uns bei dir',extra:'<p class="hinweis">Sobald dein Antrag genehmigt ist, schreiben wir dir per WhatsApp. Dann hier abhaken.</p>'+fristGen(),manual:1},
  {id:'app_tuev',t:'TÜV SÜD Drivers Club',s:'Erst wenn die Einladung vom TÜV da ist',extra:appBtn('tuev')+'<p class="hinweis">Der TÜV schickt dir eine Einladung per E-Mail, sobald dein Prüfauftrag dort ist. Erst dann kannst du dich registrieren. Dort siehst du deine Prüfungstermine.</p>',manual:1},
- {pruef:1,id:'s_theo',t:'Theorieprüfung',s:'Termin bei uns anfragen',extra:`<p class="hinweis">Du bist fit für die Prüfung? Dann frag uns nach einem Termin. Wir buchen deinen Platz beim TÜV.</p><a class="knopf" href="${wa('Hallo, hier ist'+n+'. Ich bin bereit für die Theorieprüfung ('+((S.neu||[]).join(', ')||'Klasse')+'). Bitte einen Prüfungsplatz für mich buchen.')}">Theorieprüfung anfragen (WhatsApp)</a><p class="hinweis">Es öffnet sich WhatsApp mit fertigem Text. Abschicken musst du selbst.</p><p class="hinweis">Den Termin siehst du danach auch im TÜV SÜD Drivers Club. Bring deinen Ausweis mit.</p>`,manual:1},
+ {pruef:1,id:'s_theo',t:'Theorieprüfung',s:'Termin bei uns anfragen',extra:`<p class="hinweis">Du bist fit für die Prüfung? Dann frag uns nach einem Termin. Wir buchen deinen Platz beim TÜV.</p><a class="knopf" href="${wa('Hallo, hier ist'+n+'. Ich bin bereit für die Theorieprüfung ('+((S.neu||[]).join(', ')||'Klasse')+'). Bitte einen Prüfungsplatz für mich buchen.')}">Theorieprüfung anfragen (WhatsApp)</a><p class="hinweis">Es öffnet sich WhatsApp mit fertigem Text. Abschicken musst du selbst.</p><p class="hinweis">Den Termin siehst du danach auch im TÜV SÜD Drivers Club. Bring deinen Ausweis mit.</p>${S.h.s6&&(S.dt||{}).s6&&!S.h.s_theo?`<p class="hinweis" style="color:var(--gold)">Bestehen bis spätestens ca. ${plus12(S.dt.s6)}</p>`:''}${fristTheo()}`,manual:1},
  ...(k&&gross(k)&&S.bkf?[{pruef:1,id:'s_ihk',t:'BKF-Prüfung',s:'Bei der IHK',extra:'<p class="hinweis">Wir sagen dir, wann und wo deine BKF-Prüfung bei der IHK ist. Lernen mit der Vogel BKF App.</p>'+appBtn('bkf'),manual:1}]:[]),
  {id:'s7',t:'Fahrstunden ausmachen',s:'Spätestens nach der Theorie',extra:`<p class="hinweis">Du bekommst deinen Fahrlehrer und machst mit ihm die Fahrstunden aus.</p><a class="knopf" href="${wa('Hallo, hier ist'+n+'. Ich möchte Fahrstunden ausmachen.')}">Fahrstunden anfragen</a>`,manual:1},
- {pruef:1,id:'s8',t:'Praktische Prüfung',s:'Wir organisieren deinen Termin',extra:'<p class="hinweis">Nach der Ausbildung melden wir dich zur Prüfung an und sagen dir den Termin.</p>',manual:1},
+ {pruef:1,id:'s8',t:'Praktische Prüfung',s:'Wir organisieren deinen Termin',extra:'<p class="hinweis">Nach der Ausbildung melden wir dich zur Prüfung an und sagen dir den Termin.</p>'+(S.h.s_theo&&(S.dt||{}).s_theo?`<p class="hinweis" style="color:var(--gold)">Bestehen bis spätestens ${plus12(S.dt.s_theo)}</p>`:''),manual:1},
  {id:'s9',t:'Besteher-Foto',s:'Du hast es geschafft!',manual:1},
  {id:'s10',t:'Google-Bewertung',s:'Sag anderen, wie es war',extra:'<a class="knopf" href="https://www.google.com/maps/search/?api=1&query=Driving-Team+Schobloch+Weingarten">Bei Google bewerten</a>',manual:1},
  {id:'s11',t:'Bestehergeschenk',s:'Ein Dankeschön von uns',manual:1}];}
@@ -233,6 +235,12 @@ function feier(id){
  const zu=()=>{run=false;d.remove()};d.addEventListener('click',zu);setTimeout(()=>{if(document.body.contains(d))zu()},7000);}
 function pdTxt(v){try{const d=new Date(v);if(isNaN(d))return v;const W=['So','Mo','Di','Mi','Do','Fr','Sa'];return W[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+(v.length>10?', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' Uhr':'')}catch(e){return v}}
 function pdFeld(id){const v=(S.pd||{})[id]||'';return `<label class="pdfeld"><span>Dein Prüfungstermin</span><input type="datetime-local" data-pd="${id}" value="${esc(v)}"></label>`+(v?`<p class="hinweis">📅 ${pdTxt(v)}</p>`:'<p class="hinweis">Trag hier deinen Termin ein, sobald du ihn weißt.</p>');}
+function heute(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dDE(v){const [y,m,d]=v.split('-');return d+'.'+m+'.'+y}
+function plus12(v){const [y,m,d]=v.split('-').map(Number);const x=new Date(y+1,m-1,d);return String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+x.getFullYear()}
+function frist(id,txt){const v=(S.dt||{})[id];if(!S.h[id]||!v)return '';return `<div class="frist"><span class="lddat">${txt} am <input type="date" data-dt="${id}" value="${v}"></span>`}
+function fristGen(){const v=(S.dt||{}).s6;if(!S.h.s6||!v)return '';return frist('s6','Genehmigt')+`<b>✓ Ab jetzt kannst du die Theorieprüfung machen.</b><span>Theorieprüfung bestehen bis spätestens ca. <b>${plus12(v)}</b></span><small>12 Monate ab Eingang des Prüfauftrags beim TÜV (§ 22 Abs. 5 FeV)</small></div>`}
+function fristTheo(){const v=(S.dt||{}).s_theo;if(!S.h.s_theo||!v)return '';return frist('s_theo','Bestanden')+`<b>✓ Theorie bestanden.</b><span>Praktische Prüfung bestehen bis spätestens <b>${plus12(v)}</b></span><small>12 Monate ab bestandener Theorieprüfung (§ 22 Abs. 5 FeV)</small></div>`}
 function istFertig(st){if(st.manual)return !!S.h[st.id];return st.items.length>0&&st.items.every(i=>S.h[i[0]]);}
 function render(){
  const L2=schritte();
@@ -256,16 +264,16 @@ document.body.addEventListener('click',e=>{
  const nn=e.target.closest('[data-n]');if(nn){const v=nn.dataset.n;S.neu=S.neu||[];S.neu=S.neu.includes(v)?S.neu.filter(x=>x!==v):[...S.neu,v];S.k=gruppe(S.neu);S.edit=1;save();render();document.getElementById('neubox').open=true;return}
  const k=e.target.closest('[data-k]');if(k){S.k=k.dataset.k;S.edit=1;save();render();return}
  const o=e.target.closest('[data-o]');if(o){const i=+o.dataset.o;S.offen=S.offen===i?-1:i;save();render();return}
- const f=e.target.closest('[data-f]');if(f){S.h[f.dataset.f]=!S.h[f.dataset.f];save();render();return}
+ const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;S.h[id]=!S.h[id];S.dt=S.dt||{};if(S.h[id]){if(!S.dt[id])S.dt[id]=heute()}else delete S.dt[id];save();render();return}
  const vh=e.target.closest('[data-vh]');if(vh){const v=vh.dataset.vh;S.vh=S.vh||[];S.vh=S.vh.includes(v)?S.vh.filter(x=>x!==v):[...S.vh,v];save();render();document.getElementById('vhbox').open=true;return}
- const rs=e.target.closest('[data-rs]');if(rs){const id=rs.dataset.rs,sec=rs.closest('section');sec.querySelectorAll('[data-h]').forEach(x=>{delete S.h[x.dataset.h];if(S.ld)delete S.ld[x.dataset.h]});delete S.h[id];if(S.pd)delete S.pd[id];save();render();return}
- const bst=e.target.closest('[data-bst]');if(bst){S.h[bst.dataset.bst]=true;save();render();feier(bst.dataset.bst);return}
+ const rs=e.target.closest('[data-rs]');if(rs){const id=rs.dataset.rs,sec=rs.closest('section');sec.querySelectorAll('[data-h]').forEach(x=>{delete S.h[x.dataset.h];if(S.ld)delete S.ld[x.dataset.h]});delete S.h[id];if(S.pd)delete S.pd[id];if(S.dt)delete S.dt[id];save();render();return}
+ const bst=e.target.closest('[data-bst]');if(bst){S.h[bst.dataset.bst]=true;S.dt=S.dt||{};if(!S.dt[bst.dataset.bst])S.dt[bst.dataset.bst]=heute();save();render();feier(bst.dataset.bst);return}
  const lk=e.target.closest('[data-lk]');if(lk){S.lk=lk.dataset.lk;save();render();return}
  if(e.target.id==='aendern'){S.edit=1;save();render();return}
  if(e.target.id==='okwahl'){S.edit=0;save();render();return}
  if(e.target.id==='bkfbtn'){S.bkf=!S.bkf;save();render();return}
  if(e.target.id==='reset'){if(!confirm('Wirklich alles löschen? Name, Klassen und alle Haken sind dann weg.'))return;S={h:{},offen:-1};save();document.getElementById('name').value='';document.getElementById('nachname').value='';render()}});
-document.body.addEventListener('change',e=>{const ld=e.target.dataset&&e.target.dataset.ld;if(ld){S.ld=S.ld||{};if(e.target.value)S.ld[ld]=e.target.value;else delete S.ld[ld];save();return}const hh=e.target.dataset&&e.target.dataset.h;if(hh&&/^l[gz]/.test(hh)){S.ld=S.ld||{};if(e.target.checked){if(!S.ld[hh]){const d=new Date();S.ld[hh]=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}else delete S.ld[hh];}const pd=e.target.dataset&&e.target.dataset.pd;if(pd){S.pd=S.pd||{};if(e.target.value)S.pd[pd]=e.target.value;else delete S.pd[pd];save();render();return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.h[h]=e.target.checked;save();render()}});
+document.body.addEventListener('change',e=>{const dtk=e.target.dataset&&e.target.dataset.dt;if(dtk){S.dt=S.dt||{};if(e.target.value)S.dt[dtk]=e.target.value;save();render();return}const ld=e.target.dataset&&e.target.dataset.ld;if(ld){S.ld=S.ld||{};if(e.target.value)S.ld[ld]=e.target.value;else delete S.ld[ld];save();return}const hh=e.target.dataset&&e.target.dataset.h;if(hh&&/^l[gz]/.test(hh)){S.ld=S.ld||{};if(e.target.checked){if(!S.ld[hh]){const d=new Date();S.ld[hh]=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}else delete S.ld[hh];}const pd=e.target.dataset&&e.target.dataset.pd;if(pd){S.pd=S.pd||{};if(e.target.value)S.pd[pd]=e.target.value;else delete S.pd[pd];save();render();return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.h[h]=e.target.checked;save();render()}});
 render();
 }
 </script>
