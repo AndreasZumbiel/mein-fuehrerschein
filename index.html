@@ -35,7 +35,7 @@ header{padding:10px 18px 4px;text-align:center}
 <small id="zaehler"></small>
 <div id="auswahl"><input class="name" id="name" placeholder="Dein Vorname" autocomplete="given-name">
 <details class="vh" id="vhbox"><summary id="vhsum">Führerschein schon vorhanden?</summary><div class="vhchips" id="vhchips"></div></details>
-<details class="vh" id="neubox" open><summary id="neusum">Neuer Führerschein – welche Klassen machst du?</summary><div class="vhchips" id="klasse"></div></details>
+<details class="vh" id="neubox"><summary id="neusum">Neuer Führerschein – welche Klassen machst du?</summary><div class="vhchips" id="klasse"></div></details>
 <button id="bkfbtn" hidden style="margin-top:10px;width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--box2);font-weight:700;cursor:pointer">+ BKF dazu</button>
 <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--grey)" id="bf17wrap" hidden><input type="checkbox" id="bf17" style="width:22px;height:22px">Begleitetes Fahren ab 17</label>
 <button class="fertigwahl" id="okwahl">Fertig</button></div>
@@ -158,7 +158,7 @@ function besorgen(k,bf){
  return b;}
 const apps=k=>!k?['bl','fl','bkf','tuev','dp']:gross(k)?['fl','bkf','tuev']:['bl','tuev','dp'];
 let S={};try{S=JSON.parse(localStorage.getItem('dts_mfs')||'{}')}catch(e){}
-S.h=S.h||{};S.offen=S.offen??0;
+S.h=S.h||{};S.offen=S.offen??-1;
 const save=()=>{try{localStorage.setItem('dts_mfs',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
@@ -260,7 +260,7 @@ document.body.addEventListener('click',e=>{
  if(e.target.id==='aendern'){S.edit=1;save();render();return}
  if(e.target.id==='okwahl'){S.edit=0;save();render();return}
  if(e.target.id==='bkfbtn'){S.bkf=!S.bkf;save();render();return}
- if(e.target.id==='reset'){if(!confirm('Wirklich alles löschen? Name, Klassen und alle Haken sind dann weg.'))return;S={h:{},offen:0};save();document.getElementById('name').value='';render()}});
+ if(e.target.id==='reset'){if(!confirm('Wirklich alles löschen? Name, Klassen und alle Haken sind dann weg.'))return;S={h:{},offen:-1};save();document.getElementById('name').value='';render()}});
 document.body.addEventListener('change',e=>{const pd=e.target.dataset&&e.target.dataset.pd;if(pd){S.pd=S.pd||{};if(e.target.value)S.pd[pd]=e.target.value;else delete S.pd[pd];save();render();return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.h[h]=e.target.checked;save();render()}});
 render();
 }
