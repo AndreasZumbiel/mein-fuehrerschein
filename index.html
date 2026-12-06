@@ -34,7 +34,7 @@ header{padding:10px 18px 4px;text-align:center}
 <small id="naechster">Wähle zuerst deine Klasse.</small>
 <div class="bar"><i id="balken"></i></div>
 <small id="zaehler"></small>
-<div id="auswahl"><input class="name" id="name" placeholder="Dein Vorname" autocomplete="given-name">
+<div id="auswahl"><input class="name" id="name" placeholder="Dein Vorname" autocomplete="given-name"><input class="name" id="nachname" placeholder="Dein Nachname" autocomplete="family-name" style="margin-top:8px">
 <details class="vh" id="vhbox"><summary id="vhsum">Führerschein schon vorhanden?</summary><div class="vhchips" id="vhchips"></div></details>
 <details class="vh" id="neubox"><summary id="neusum">Neuer Führerschein – welche Klassen machst du?</summary><div class="vhchips" id="klasse"></div></details>
 <button id="bkfbtn" hidden style="margin-top:10px;width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--box2);font-weight:700;cursor:pointer">+ BKF dazu</button>
@@ -148,7 +148,7 @@ function abgabe(){
  const chips='<p class="hinweis">Wo wohnst du?</p><div class="vhchips">'+Object.keys(LK).map(c=>`<button data-lk="${c}" class="${S.lk===c?'on':''}">${LK[c][0]}</button>`).join('')+'</div>';
  let o2='<p class="hinweis">Wähle oben deinen Landkreis. Dann siehst du den Link für den Termin.</p>';
  if(LK[S.lk]&&LK[S.lk][1]){const l=LK[S.lk];o2=`<p class="hinweis">${l[2]}.</p><a class="knopf" href="${l[1]}" target="_blank" rel="noopener">Termin vereinbaren</a><a class="knopf" href="tel:${l[4]}">Anrufen: ${l[3]}</a>`;}
- else if(S.lk==='x')o2=`<p class="hinweis">Zuständig ist das Landratsamt deines Wohnorts. Wir helfen dir gern.</p><a class="knopf" href="${wa('Hallo, hier ist'+(S.n?' '+S.n:'')+'. Bei welchem Landratsamt gebe ich meinen Führerschein-Antrag ab?')}">Uns fragen (WhatsApp)</a>`;
+ else if(S.lk==='x')o2=`<p class="hinweis">Zuständig ist das Landratsamt deines Wohnorts. Wir helfen dir gern.</p><a class="knopf" href="${wa('Hallo, hier ist'+([S.n,S.nn].filter(Boolean).length?' '+[S.n,S.nn].filter(Boolean).join(' '):'')+'. Bei welchem Landratsamt gebe ich meinen Führerschein-Antrag ab?')}">Uns fragen (WhatsApp)</a>`;
  return '<p class="hinweis"><b>Weg 1: Rathaus</b><br>Gib den Antrag mit allen Unterlagen im Rathaus deines Wohnorts ab. Das Rathaus schickt ihn weiter.</p><p class="hinweis"><b>Weg 2: Landratsamt mit Termin</b></p>'+chips+o2;}
 function besorgen(k,bf){
  const b=[['antrag','Antrag auf Führerschein','Bekommst du von uns'],['bild','Biometrisches Passbild','Fotograf oder Drogeriemarkt'],['ausweis','Ausweis (Kopie)','Personalausweis oder Reisepass. Die Kopie kannst du bei uns machen.'],...((S.vh||[]).length?[['fsk','Führerschein (Kopie)','Vorder- und Rückseite. Die Kopie kannst du bei uns machen.']]:[]),['eh','Erste-Hilfe-Kurs','9 Unterrichtseinheiten, z. B. DRK, Malteser']];
@@ -195,7 +195,7 @@ function unterricht(k){
  return html;}
 function appBtn(a){const b=L[a][2];return b.length>1?`<span class="knopf zwei">${b.map(([l,u])=>`<a href="${u}">${l}</a>`).join('')}</span>`:`<a class="knopf" href="${b[0][1]}">${b[0][0]}</a>`}
 function schritte(){
- const k=S.k, n=S.n?' '+S.n:'';
+ const k=S.k, vn=[S.n,S.nn].filter(Boolean).join(' '), n=vn?' '+vn:'';
  const kl=k?KL[k]:'';
  const appSteps=(!k?['bl','fl','bkf']:gross(k)?(S.bkf?['fl','bkf']:['fl']):['bl']).map(a=>({id:'app_'+a,t:L[a][0]+' installieren',s:L[a][1],extra:appBtn(a)+(a==='bl'?'<p class="hinweis">Blinkers läuft im Browser. Deine Zugangsdaten bekommst du von uns. Tipp: Im Browser-Menü „Zum Startbildschirm“ wählen.</p>':'<p class="hinweis">Deine Zugangsdaten bekommst du von uns.</p>'),manual:1}));
  const dp=(!k||!gross(k))?[{id:'app_dp',t:'MyDATAPART installieren',s:'Für deine Rechnungen',extra:appBtn('dp')+'<p class="hinweis">DATAPART schickt dir eine SMS oder E-Mail, wenn die App für dich bereit ist (meist 1 Tag nach der Anmeldung). Dann installieren und mit Handynummer oder E-Mail anmelden.</p>',manual:1}]:[];
@@ -249,7 +249,7 @@ function render(){
   const done=istFertig(s);
   const items=(s.items||[]).map(it=>`<label class="item"><input type="checkbox" data-h="${it[0]}" ${S.h[it[0]]?'checked':''}><span><b>${esc(it[1])}</b><small>${esc(it[2])}</small>${it[4]||''}${it[3]?`<span class="knopf ${it[3].length>1?'zwei':''}" style="margin-top:8px">${it[3].length>1?it[3].map(([l,u])=>`<a href="${u}">${l}</a>`).join(''):`<a href="${it[3][0][1]}" style="color:inherit;text-decoration:none">${it[3][0][0]}</a>`}</span>`:''}</span></label>`).join('');
   return `<section class="step ${done?'done':''} ${S.offen===i?'offen':''}"><button class="kopf" data-o="${i}"><span class="nr">${done?'✓':i+1}</span><span><b>${s.t}</b><small>${s.pruef&&S.pd&&S.pd[s.id]?'📅 Termin: '+pdTxt(S.pd[s.id]):s.s}</small></span><span class="pfeil">›</span></button><div class="inhalt">${items}${s.extra||''}${s.pruef?pdFeld(s.id):''}${s.manual?(s.pruef?`<button class="fertig${done?'':' bestanden'}" data-${done?'f':'bst'}="${s.id}">${done?'Bestanden ✓ (zurücknehmen)':'Bestanden! 🎉'}</button>`:`<button class="fertig" data-f="${s.id}">${done?'Erledigt ✓':'Als erledigt markieren'}</button>`):''}<button class="reset" data-rs="${s.id}">Diesen Schritt zurücksetzen</button></div></section>`}).join('');}
-document.getElementById('name').value=S.n||'';
+document.getElementById('name').value=S.n||'';document.getElementById('nachname').value=S.nn||'';document.getElementById('nachname').addEventListener('input',e=>{S.nn=e.target.value.trim();save();render()});
 document.getElementById('name').addEventListener('input',e=>{S.n=e.target.value.trim();save();render()});
 document.getElementById('bf17').addEventListener('change',e=>{S.bf=e.target.checked;save();render()});
 document.body.addEventListener('click',e=>{
@@ -264,7 +264,7 @@ document.body.addEventListener('click',e=>{
  if(e.target.id==='aendern'){S.edit=1;save();render();return}
  if(e.target.id==='okwahl'){S.edit=0;save();render();return}
  if(e.target.id==='bkfbtn'){S.bkf=!S.bkf;save();render();return}
- if(e.target.id==='reset'){if(!confirm('Wirklich alles löschen? Name, Klassen und alle Haken sind dann weg.'))return;S={h:{},offen:-1};save();document.getElementById('name').value='';render()}});
+ if(e.target.id==='reset'){if(!confirm('Wirklich alles löschen? Name, Klassen und alle Haken sind dann weg.'))return;S={h:{},offen:-1};save();document.getElementById('name').value='';document.getElementById('nachname').value='';render()}});
 document.body.addEventListener('change',e=>{const ld=e.target.dataset&&e.target.dataset.ld;if(ld){S.ld=S.ld||{};if(e.target.value)S.ld[ld]=e.target.value;else delete S.ld[ld];save();return}const hh=e.target.dataset&&e.target.dataset.h;if(hh&&/^l[gz]/.test(hh)){S.ld=S.ld||{};if(e.target.checked){if(!S.ld[hh]){const d=new Date();S.ld[hh]=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}else delete S.ld[hh];}const pd=e.target.dataset&&e.target.dataset.pd;if(pd){S.pd=S.pd||{};if(e.target.value)S.pd[pd]=e.target.value;else delete S.pd[pd];save();render();return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.h[h]=e.target.checked;save();render()}});
 render();
 }
