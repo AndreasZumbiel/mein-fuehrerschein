@@ -120,6 +120,8 @@ input.name{width:100%;margin-top:12px;min-height:48px;font-size:16px;border-radi
 #tor input{width:100%;box-sizing:border-box;min-height:54px;border-radius:14px;border:1px solid var(--gold);background:#0A0A0A;color:var(--ink);font-size:20px;text-align:center;letter-spacing:2px}
 #tor .knopf{border:0;width:100%;font-size:18px;cursor:pointer}
 #tor .fehler{color:var(--red);min-height:22px;margin-top:10px}
+.lddat{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--gold)}
+.lddat input{width:auto!important;height:auto!important;flex:0 0 auto;appearance:auto;-webkit-appearance:auto;margin:0;accent-color:auto;min-height:34px;padding:2px 8px;border-radius:8px;border:1px solid var(--gold);background:#0A0A0A;color:var(--ink);font-size:14px;color-scheme:dark}
 </style>
 <section class="kontakt">
 <p>Fragen? Schreib uns.</p>
@@ -179,14 +181,15 @@ function unterricht(k){
  const zus=c=>c==='C1'?(has('D1')||has('D')?2:6):c==='C'?(has('D')?2:(has('C1')||has('D1'))?4:10):c==='D1'?(has('C1')||has('C')?4:10):c==='D'?(has('C')||has('D1')?8:has('C1')?12:18):Z[c]||0;
  const LIST={B:LZ.B,A:LZ.A,A1:LZ.A,A2:LZ.A,AM:LZ.A,T:LZ.LT,L:LZ.LT,C:LZ.C,C1:LZ.C,CE:LZ.CE,D:LZ.D,D1:LZ.D};
  const box=(z,t,u)=>`<span class="arzt"><b style="font-size:22px;color:var(--gold)">${z} Doppelstunden</b><small>${t}</small><small>${u}</small></span>`;
- const reihe=(titel,key,n,arr)=>`<span class="hinweis" style="display:block;margin-top:14px;color:var(--gold);font-weight:700">${titel}</span>`+Array.from({length:n},(_,i)=>`<label class="item"><input type="checkbox" data-h="${key}${i+1}" ${S.h[key+(i+1)]?'checked':''}><span><b>Doppelstunde ${i+1}</b>${arr&&arr.length===n?`<small>${arr[i]}</small>`:''}</span></label>`).join('');
- let html='<p class="hinweis">1 Doppelstunde = 90 Minuten. Welche Lektionen du besuchst, ist egal – Hauptsache, die Zahl stimmt. Theorie in der Bahnhofstraße 4, die Termine bekommst du von uns.</p>';
+ const reihe=(titel,key,n,arr)=>{const L=(arr&&arr.length)?arr:Array.from({length:n},()=>'');const nr=titel.replace('Zusatzstoff ','');let da=0;L.forEach((_,i)=>{if(S.h[key+(i+1)])da++});const ok=da>=n;
+  return `<span class="hinweis" style="display:block;margin-top:16px;font-weight:700;color:${ok?'#7BD389':'var(--gold)'}">${titel}: ${da} von ${n} Doppelstunden besucht${ok?' ✓':''}</span>`+(L.length>n?`<span class="hinweis" style="display:block">Du brauchst ${n} von diesen ${L.length} Lektionen. Hake an, bei welcher du warst.</span>`:'<span class="hinweis" style="display:block">Hake an, bei welcher Lektion du warst.</span>')+L.map((t,i)=>`<label class="item"><input type="checkbox" data-h="${key}${i+1}" ${S.h[key+(i+1)]?'checked':''}><span><b>${titel==='Grundstoff'?'Grundstoff':'Zusatzstoff '+nr} ${i+1}</b>${t?`<small>${t}</small>`:''}${S.h[key+(i+1)]?`<span class="lddat">Besucht am <input type="date" data-ld="${key}${i+1}" value="${(S.ld||{})[key+(i+1)]||''}"></span>`:''}</span></label>`).join('');};
+ let html='<p class="hinweis">1 Doppelstunde = 90 Minuten. Die Reihenfolge ist egal. Theorie in der Bahnhofstraße 4, die Termine bekommst du von uns.</p>';
  html+=box(grund,'Grundstoff',grund===6?'6, weil du schon einen Führerschein hast':'für alle Klassen gleich, einmal');
  let summe=0;const teile=[];
  neu.forEach(c=>{const z=zus(c);if(z){summe+=z;teile.push(c+': '+z);}});
  html+=box(summe,'Zusatzstoff',teile.join(' · ')||'kein Zusatzstoff nötig');
  if(gross(k)&&!has('B')&&!neu.includes('B'))html+='<p class="hinweis" style="color:var(--red)">Für LKW und Bus brauchst du Klasse B. Oben bei „Führerschein schon vorhanden?“ B antippen.</p>';
- html+='<p class="hinweis">Mindeststunden nach der Fahrschüler-Ausbildungsordnung. Hake jede besuchte Doppelstunde ab.</p>';
+ html+='<p class="hinweis">Mindeststunden nach der Fahrschüler-Ausbildungsordnung. Hake jede Lektion ab, bei der du warst.</p>';
  html+=reihe('Grundstoff','lg',grund,LG);
  neu.forEach(c=>{const z=zus(c);if(z)html+=reihe('Zusatzstoff '+c,'lz'+c+'_',z,LIST[c]);});
  return html;}
@@ -255,14 +258,14 @@ document.body.addEventListener('click',e=>{
  const o=e.target.closest('[data-o]');if(o){const i=+o.dataset.o;S.offen=S.offen===i?-1:i;save();render();return}
  const f=e.target.closest('[data-f]');if(f){S.h[f.dataset.f]=!S.h[f.dataset.f];save();render();return}
  const vh=e.target.closest('[data-vh]');if(vh){const v=vh.dataset.vh;S.vh=S.vh||[];S.vh=S.vh.includes(v)?S.vh.filter(x=>x!==v):[...S.vh,v];save();render();document.getElementById('vhbox').open=true;return}
- const rs=e.target.closest('[data-rs]');if(rs){const id=rs.dataset.rs,sec=rs.closest('section');sec.querySelectorAll('[data-h]').forEach(x=>delete S.h[x.dataset.h]);delete S.h[id];if(S.pd)delete S.pd[id];save();render();return}
+ const rs=e.target.closest('[data-rs]');if(rs){const id=rs.dataset.rs,sec=rs.closest('section');sec.querySelectorAll('[data-h]').forEach(x=>{delete S.h[x.dataset.h];if(S.ld)delete S.ld[x.dataset.h]});delete S.h[id];if(S.pd)delete S.pd[id];save();render();return}
  const bst=e.target.closest('[data-bst]');if(bst){S.h[bst.dataset.bst]=true;save();render();feier(bst.dataset.bst);return}
  const lk=e.target.closest('[data-lk]');if(lk){S.lk=lk.dataset.lk;save();render();return}
  if(e.target.id==='aendern'){S.edit=1;save();render();return}
  if(e.target.id==='okwahl'){S.edit=0;save();render();return}
  if(e.target.id==='bkfbtn'){S.bkf=!S.bkf;save();render();return}
  if(e.target.id==='reset'){if(!confirm('Wirklich alles löschen? Name, Klassen und alle Haken sind dann weg.'))return;S={h:{},offen:-1};save();document.getElementById('name').value='';render()}});
-document.body.addEventListener('change',e=>{const pd=e.target.dataset&&e.target.dataset.pd;if(pd){S.pd=S.pd||{};if(e.target.value)S.pd[pd]=e.target.value;else delete S.pd[pd];save();render();return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.h[h]=e.target.checked;save();render()}});
+document.body.addEventListener('change',e=>{const ld=e.target.dataset&&e.target.dataset.ld;if(ld){S.ld=S.ld||{};if(e.target.value)S.ld[ld]=e.target.value;else delete S.ld[ld];save();return}const hh=e.target.dataset&&e.target.dataset.h;if(hh&&/^l[gz]/.test(hh)){S.ld=S.ld||{};if(e.target.checked){if(!S.ld[hh]){const d=new Date();S.ld[hh]=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}else delete S.ld[hh];}const pd=e.target.dataset&&e.target.dataset.pd;if(pd){S.pd=S.pd||{};if(e.target.value)S.pd[pd]=e.target.value;else delete S.pd[pd];save();render();return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.h[h]=e.target.checked;save();render()}});
 render();
 }
 </script>
