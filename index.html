@@ -285,3 +285,4 @@ const go=async()=>{const v=document.getElementById('torcode').value.trim().toLow
 document.getElementById('toropen').onclick=go;document.getElementById('torcode').addEventListener('keydown',e=>{if(e.key==='Enter')go()});})();
 </script>
 </body></html>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
